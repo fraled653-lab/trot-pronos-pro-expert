@@ -35,6 +35,18 @@ La version gratuite commence avec les sources accessibles sans abonnement ni cl�
 - Usage retenu : référentiel complémentaire pour vérifier l'identité, le sexe, la race et l'année de naissance d'un cheval, avec rapprochement prudent sur le nom et gestion des homonymes.
 - Source et licence : https://www.data.gouv.fr/datasets/fichier-des-equides
 
+### API Équidés — référentiel public IFCE, Licence Ouverte
+- Documentation : https://docs.api-equides.org/reference/
+- API : https://api-equides.org/
+- Service indépendant qui expose une extraction datée de fiches publiques IFCE/SIRE (plus de 4,4 millions de fiches selon sa documentation), sans clé ni compte.
+- Données disponibles : identité des équidés, race, sexe, robe, naissance, généalogie et indices de performance selon les fiches publiques.
+- Licence des données annoncée : Licence Ouverte / réutilisation d'informations publiques (CRPA L321-1). Le service demande de mentionner l'IFCE, la source et la date d'extraction indiquée par `/v1/meta`, et de ne pas dénaturer les données.
+- Le code du service est MIT, mais cela ne remplace pas la licence des données.
+- Limite : ce n'est pas un historique des courses hippiques ; pas de résultats course par course, partants, chronos de chaque course, drivers ou entraîneurs garantis. Les indices ne doivent pas être assimilés à des performances de course détaillées.
+- Usage retenu : référentiel d'identité/pedigree et variables publiques de profil cheval ; rapprochement prudent, gestion des homonymes, conservation de la date d'extraction et attribution.
+- La fiche IFCE officielle reste la référence ; l'API est une extraction indépendante et datée.
+- Sources : https://www.data.gouv.fr/dataservices/api-equides et https://docs.api-equides.org/donnees/provenance/
+
 ## Open PMU API — archives de résultats, droits sur les données à clarifier
 - Endpoint : https://open-pmu-api.vercel.app/api/arrivees
 - Requêtes simples documentées sans clé.

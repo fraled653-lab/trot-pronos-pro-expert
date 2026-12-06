@@ -6,12 +6,12 @@
 </head><body>
 <header class="top"><div class="brand-mark">♞</div><div><strong>TROT PRONOS PRO</strong><small>EXPERT · LABORATOIRE HIPPIQUE</small></div><span class="tag">BÊTA</span></header>
 <main>
-<section class="hero"><p class="eyebrow">ARCHIVES HISTORIQUES · ANALYSE VÉRIFIABLE</p><h1>Comprendre la course<br>avant de l'analyser.</h1><p>Cette version gratuite explore les résultats archivés. Elle ne fournit pas encore les partants du jour ni des pronostics pré-course.</p></section>
+<section class="hero"><p class="eyebrow">ARCHIVES HISTORIQUES · ANALYSE VÉRIFIABLE</p><h1>Comprendre la course<br>avant de l'analyser.</h1><p>Consultez les archives Open PMU jusqu’au 31/10/2026, les programmes PMU et les résultats français récents via Harness Racing. Les sources ont des couvertures différentes.</p></section>
 <section class="panel"><div class="section-title"><h2>Explorer les résultats</h2><span id="apiStatus">API non testée</span></div>
-<label for="raceDate">Date de course (archives disponibles jusqu'au 31/10/2026)</label><input id="raceDate" type="date">
+<label for="raceDate">Date historique Open PMU (archives jusqu'au 31/10/2026 uniquement)</label><input id="raceDate" type="date">
 <label for="hippo">Hippodrome (facultatif)</label><input id="hippo" type="text" placeholder="Ex. Vincennes">
 <button id="loadBtn">Récupérer les résultats historiques</button>
-<p class="hint">Source publique historique, sans clé API. La couverture et la disponibilité ne sont pas garanties. Les données d'arrivée ne remplacent pas une liste officielle de partants.</p></section>
+<p class="hint">Cette limite concerne uniquement les archives historiques Open PMU. Pour une date plus récente, utilisez la rubrique Harness Racing (résultats de la veille) ou le programme PMU. Aucun serveur Python local n’est requis.</p></section>
 <section class="panel">
 <div class="section-title"><h2>Programme et résultats PMU</h2><span id="pmuSource">Source alternative gratuite</span></div>
 <p class="hint">Interroge l'interface publique du PMU. Elle n'est pas officiellement documentée et peut changer. Les arrivées définitives ne sont disponibles qu'après publication.</p>

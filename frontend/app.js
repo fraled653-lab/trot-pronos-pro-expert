@@ -85,6 +85,7 @@ async function loadResults(){
   try{
     const params=new URLSearchParams({date,discipline:"trot"});const hippo=$("hippo").value.trim();if(hippo)params.set("hippo",hippo);
     const res=await fetch(`${API_BASE}/api/results?${params}`);const body=await res.text();let data;try{data=body?JSON.parse(body):{};}catch{throw new Error("Le serveur API ne renvoie pas de JSON. Vérifiez le déploiement Cloudflare Worker.");}if(!res.ok){
+      if(data.max_date){ throw new Error(`Open PMU ne couvre que les archives jusqu’au ${data.max_date}. Pour les courses récentes, utilisez « Charger les résultats français de la veille » (Harness Racing) ou le programme PMU. Aucun backend Python n’est nécessaire.`); }
       if(data.upstream_status===429){
         const retry=res.headers.get("Retry-After")||data.retry_after;
         const wait=retry?(/^\\d+$/.test(retry)?`Attends environ ${retry} seconde(s) avant de réessayer.`:`Réessaie après : ${retry}.`):"Attends quelques minutes avant un nouvel essai.";

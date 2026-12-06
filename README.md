@@ -2,15 +2,34 @@
 
 PWA mobile et API d'analyse des courses de trot français (attelé et monté).
 
-> **État : prototype technique.** Les données historiques disponibles ne constituent pas un flux fiable des partants du jour. Aucun pronostic, classement ou probabilité n'est garanti. Le moteur s'abstient lorsqu'il manque des données vérifiées.
+> **État : prototype technique.** Le Worker dispose maintenant de deux voies de données gratuites : Open PMU pour les archives historiques et l'interface publique PMU pour le programme, les partants et les rapports par course. L'interface PMU n'est pas officiellement documentée et son fonctionnement doit être vérifié après déploiement. Aucun pronostic, classement ou probabilité n'est garanti.
 
 ## Architecture
-- `frontend/` : interface web installable (PWA).
-- `backend/` : API FastAPI, adaptateur Open PMU et score exploratoire.
+- `frontend/` : interface web installable (PWA), exploration d'archives et du programme PMU.
+- `worker/index.js` : API Cloudflare Worker ; adaptateurs Open PMU et PMU public.
+- `backend/` : API FastAPI et score exploratoire (non utilisé par le déploiement Worker actuel).
 - `database/schema.sql` : schéma PostgreSQL pour conserver sources, courses, partants, cotes, pronostics et évaluations.
+- `docs/DATA_SOURCES.md` : provenance, licences, limites et endpoints.
 - `tests/` : tests unitaires du moteur.
 
+## API Worker
+- `GET /health`
+- `GET /api/results?date=YYYY-MM-DD&hippo=...` — archives Open PMU.
+- `GET /api/pmu/programme?date=YYYY-MM-DD` — programme public PMU.
+- `GET /api/pmu/course?date=YYYY-MM-DD&reunion=1&course=1` — partants et rapports définitifs d'une course.
+- Les rapports définitifs peuvent ne pas être publiés avant la fin de la course.
+
+## Sources gratuites
+1. **PMU public** : programme, participants et rapports par course via une interface non officiellement documentée. Disponible sans clé dans les essais connus, mais sans garantie de stabilité, de disponibilité ou de quota. Requêtes à la demande uniquement.
+2. **Open PMU API** : archives historiques, avec limitation de débit possible et couverture annoncée jusqu'au 31/10/2026.
+3. **Turfin Data** : statistiques agrégées CSV sous CC BY 4.0, attribution obligatoire. Les lignes brutes individuelles ne sont pas redistribuées ; ce n'est pas un remplacement de l'API partants.
+4. **LeTROT** : référence officielle métier à consulter ; aucune API publique gratuite documentée n'a été validée pour automatisation.
+5. **Equidia** : source éditoriale/vidéo complémentaire, pas une source structurée intégrée.
+
+Aucune source ne doit être interrogée en boucle ni à grande échelle. Respecter les éventuels en-têtes `Retry-After`. Les licences du code et des données sont distinctes : vérifier les conditions avant toute redistribution ou usage commercial.
+
 ## Lancer en local
+Le déploiement Cloudflare Worker n'utilise pas le backend Python. Pour le backend exploratoire :
 ```bash
 cd backend
 python -m venv .venv
@@ -18,33 +37,18 @@ source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
-Puis servir le dossier `frontend` avec un serveur HTTP, par exemple :
-```bash
-cd frontend
-python -m http.server 8080
-```
-Ouvrir http://localhost:8080. Par défaut, l'interface appelle http://localhost:8000.
-
-## API
-- `GET /health`
-- `GET /api/results?date=YYYY-MM-DD&hippo=...`
-- `GET /api/results?date=YYYY-MM-DD&discipline=trot`
-
-## Données et limites
-L'adaptateur Open PMU vise un endpoint public de résultats historiques. Il ne faut pas l'interpréter comme un flux officiel temps réel des engagements ou des partants futurs. Les formats de réponse peuvent changer ; la normalisation reste prudente et conserve le payload brut.
-
-Avant tout usage régulier, vérifier la disponibilité, les conditions d'utilisation, la licence des données sources, les droits de redistribution et la stabilité de l'API. Les licences du code et des données sont distinctes.
+Puis servir `frontend/` avec un serveur HTTP local.
 
 ## Principes de validation
-1. Conserver la date et l'heure de collecte ainsi que la source.
-2. Séparer strictement les informations disponibles avant le départ des résultats post-course.
-3. Enregistrer les pronostics horodatés avant le départ.
+1. Conserver source, date et heure de collecte.
+2. Séparer strictement les informations pré-départ des informations post-course.
+3. Enregistrer chaque prédiction avant le départ.
 4. Réaliser les backtests chronologiques sans fuite de données.
 5. Mesurer calibration, Brier score, log loss et précision top-k avant d'afficher des probabilités.
 6. Ne jamais fabriquer une cote, une ferrure, un chrono ou une statistique manquante.
 
 ## Sécurité
-Ne jamais committer de clés API, secrets ou chaînes de connexion. Configurer les secrets uniquement dans l'environnement de déploiement.
+Ne jamais committer de clés API, secrets ou chaînes de connexion.
 
 ## Licence
 Code du prototype : MIT. Cette mention ne concède aucun droit supplémentaire sur les données tierces.

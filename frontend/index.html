@@ -1,50 +1,18 @@
 <!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#102b25">
-  <meta name="description" content="Analyse documentée des courses de trot français">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css">
-  <title>TROT PRONOS PRO EXPERT</title>
-</head>
-<body>
-<header class="top">
-  <div class="brand-mark">♞</div>
-  <div><strong>TROT PRONOS PRO</strong><small>EXPERT · LABORATOIRE HIPPIQUE</small></div>
-  <span class="tag">BÊTA</span>
-</header>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b25"><meta name="description" content="Analyse documentée des courses de trot français">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"><title>TROT PRONOS PRO EXPERT</title>
+</head><body>
+<header class="top"><div class="brand-mark">♞</div><div><strong>TROT PRONOS PRO</strong><small>EXPERT · LABORATOIRE HIPPIQUE</small></div><span class="tag">BÊTA</span></header>
 <main>
-  <section class="hero">
-    <p class="eyebrow">DONNÉES HISTORIQUES · ANALYSE VÉRIFIABLE</p>
-    <h1>Comprendre la course<br>avant de l'analyser.</h1>
-    <p>Collecte des résultats, contrôle de la couverture et préparation d'un moteur adaptatif.</p>
-  </section>
-  <section class="panel">
-    <div class="section-title"><h2>Explorer les résultats</h2><span id="apiStatus">API non testée</span></div>
-    <label for="raceDate">Date de course</label>
-    <input id="raceDate" type="date">
-    <label for="hippo">Hippodrome (facultatif)</label>
-    <input id="hippo" type="text" placeholder="Ex. Vincennes">
-    <button id="loadBtn">Récupérer les résultats historiques</button>
-    <p class="hint">La source publique fournit des résultats historiques. Elle ne garantit pas les partants futurs ni les engagements du jour.</p>
-  </section>
-  <section class="stats">
-    <article><span id="raceCount">—</span><small>Courses récupérées</small></article>
-    <article><span id="trotCount">—</span><small>Courses identifiées trot</small></article>
-    <article><span id="detailCount">—</span><small>Fiches cheval détaillées</small></article>
-  </section>
-  <section class="panel">
-    <div class="section-title"><h2>Courses trouvées</h2><span class="muted" id="sourceLabel">Source : Open PMU</span></div>
-    <div id="results" class="results empty">Choisissez une date puis lancez la recherche.</div>
-  </section>
-  <section class="panel warning">
-    <strong>Pas de faux pronostics</strong>
-    <p>Aucun score ne sera calculé sans variables pré-départ suffisantes et vérifiées. Les arrivées historiques ne servent jamais à prédire la course qu'elles décrivent.</p>
-  </section>
-</main>
-<footer>Outil d'analyse statistique · Aucun pari ni mise d'argent · Prototype v0.1</footer>
-<script src="app.js"></script>
-</body>
-</html>
+<section class="hero"><p class="eyebrow">ARCHIVES HISTORIQUES · ANALYSE VÉRIFIABLE</p><h1>Comprendre la course<br>avant de l'analyser.</h1><p>Cette version gratuite explore les résultats archivés. Elle ne fournit pas encore les partants du jour ni des pronostics pré-course.</p></section>
+<section class="panel"><div class="section-title"><h2>Explorer les résultats</h2><span id="apiStatus">API non testée</span></div>
+<label for="raceDate">Date de course (archives disponibles jusqu'au 31/10/2026)</label><input id="raceDate" type="date">
+<label for="hippo">Hippodrome (facultatif)</label><input id="hippo" type="text" placeholder="Ex. Vincennes">
+<button id="loadBtn">Récupérer les résultats historiques</button>
+<p class="hint">Source publique historique, sans clé API. La couverture et la disponibilité ne sont pas garanties. Les données d'arrivée ne remplacent pas une liste officielle de partants.</p></section>
+<section class="stats"><article><span id="raceCount">—</span><small>Courses récupérées</small></article><article><span id="trotCount">—</span><small>Courses identifiées trot</small></article><article><span id="detailCount">—</span><small>Détails individuels à l'arrivée</small></article></section>
+<section class="panel"><div class="section-title"><h2>Courses trouvées</h2><span class="muted" id="sourceLabel">Source : Open PMU</span></div><div id="results" class="results empty">Choisissez une date puis lancez la recherche.</div></section>
+<section class="panel warning"><strong>Pas de faux pronostics</strong><p>Aucun score ne sera calculé sans variables pré-départ suffisantes et vérifiées. Les arrivées historiques ne servent jamais à prédire la course qu'elles décrivent.</p></section>
+</main><footer>Outil d'analyse statistique · Aucun pari ni mise d'argent · Prototype v0.2</footer><script src="app.js"></script></body></html>

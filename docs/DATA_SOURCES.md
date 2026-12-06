@@ -47,6 +47,15 @@ La version gratuite commence avec les sources accessibles sans abonnement ni cl�
 - La fiche IFCE officielle reste la référence ; l'API est une extraction indépendante et datée.
 - Sources : https://www.data.gouv.fr/dataservices/api-equides et https://docs.api-equides.org/donnees/provenance/
 
+## Référentiel IFCE intégré à l'interface
+- Connecteur Worker : `GET /api/ifce/meta`, `GET /api/ifce/trotteurs?nom=...`, `GET /api/ifce/trotteur?id=...`.
+- Source amont : API Équidés (service indépendant) sur les fiches publiques infochevaux.ifce.fr ; filtre de race « Trotteur Français ».
+- Recherche à la demande par nom, fiche détaillée par identifiant IFCE et généalogie lorsque les champs sont disponibles.
+- Licence des données annoncée : Licence Ouverte / réutilisation d'informations publiques. L'interface affiche l'IFCE comme source, le service API comme intermédiaire et la date d'extraction retournée par `/v1/meta`.
+- Limites : référentiel d'identité et de généalogie, pas une base de résultats hippiques. Pas de performances course par course, partants, chronos, cotes, drivers ou entraîneurs garantis.
+- Architecture actuelle : consultation en direct via le Worker, sans import ni stockage persistant des 4,4 millions de fiches. Ne pas appeler cela une copie locale complète.
+- Documentation : https://docs.api-equides.org/reference/ ; provenance/licence : https://docs.api-equides.org/donnees/provenance/ ; dataset IFCE : https://www.data.gouv.fr/datasets/fichier-des-equides.
+
 ## PMU — programme, partants et résultats (adaptateur gratuit ajouté, droits à confirmer)
 - Base interrogée : https://online.turfinfo.api.pmu.fr/rest/client/1
 - Routes intégrées au Worker :

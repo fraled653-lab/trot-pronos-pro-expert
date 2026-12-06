@@ -101,7 +101,8 @@ async function loadPmuCourse(reunion,course,button){
   }catch(e){const parent=button.closest(".race");const msg=document.createElement("p");msg.className="hint";msg.textContent=e.message;parent.appendChild(msg);}
   finally{button.disabled=false;button.textContent="Partants / arrivée";}
 }
-\nfunction renderHarnessRace(race){
+
+function renderHarnessRace(race){
   const runners=Array.isArray(race.runners)?race.runners:[];
   const ordered=[...runners].sort((a,b)=>(a.place??999)-(b.place??999));
   const rows=ordered.map(r=>{

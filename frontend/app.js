@@ -12,7 +12,14 @@ async function loadResults(){
   $("loadBtn").disabled=true;$("loadBtn").textContent="Récupération en cours…";$("apiStatus").textContent="Connexion…";
   try{
     const params=new URLSearchParams({date,discipline:"trot"});const hippo=$("hippo").value.trim();if(hippo)params.set("hippo",hippo);
-    const res=await fetch(`${API_BASE}/api/results?${params}`);const body=await res.text();let data;try{data=body?JSON.parse(body):{};}catch{throw new Error("Le serveur API ne renvoie pas de JSON. Vérifiez le déploiement Cloudflare Worker.");}if(!res.ok)throw new Error(data.detail||`Erreur API (${res.status})`);
+    const res=await fetch(`${API_BASE}/api/results?${params}`);const body=await res.text();let data;try{data=body?JSON.parse(body):{};}catch{throw new Error("Le serveur API ne renvoie pas de JSON. Vérifiez le déploiement Cloudflare Worker.");}if(!res.ok){
+      if(data.upstream_status===429){
+        const retry=res.headers.get("Retry-After")||data.retry_after;
+        const wait=retry?(/^\\d+$/.test(retry)?`Attends environ ${retry} seconde(s) avant de réessayer.`:`Réessaie après : ${retry}.`):"Attends quelques minutes avant un nouvel essai.";
+        throw new Error(`${data.detail||"La source limite les requêtes."} ${wait} Aucun backend Python à démarrer.`);
+      }
+      throw new Error(data.detail||`Erreur API (${res.status})`);
+    }
     const races=data.courses||[];$("raceCount").textContent=races.length;$("trotCount").textContent=races.filter(r=>String(r.discipline||"").toLowerCase().includes("trot")).length;$("detailCount").textContent=races.reduce((n,r)=>n+(r.chevaux_arrivee_details||[]).length,0);
     $("results").className="results";$("results").innerHTML=races.length?races.map(renderRace).join(""):'<p class="empty">Aucune course identifiée. Vérifiez la couverture de la source : cela ne prouve pas qu’il n’y avait aucune course.</p>';
     $("apiStatus").textContent="Source répondante";$("sourceLabel").textContent=data.source||"Source historique";

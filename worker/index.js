@@ -125,6 +125,12 @@ export default {
       } catch(error){return json({detail:"Impossible de joindre les données de cette course au PMU.",reason:String(error)},502);}
     }
     if(url.pathname.startsWith("/api/")) return json({detail:"Route API inconnue"},404);
+    if(!env.ASSETS || typeof env.ASSETS.fetch!=="function") {
+      return json({
+        detail:"Le binding Cloudflare ASSETS est absent ou mal configuré.",
+        fix:"Dans Cloudflare > Workers & Pages > trot-pronos-pro-expert > Settings > Bindings, ajoutez un binding de type Assets nommé ASSETS et reliez-le au dossier frontend, puis redéployez."
+      },503);
+    }
     return env.ASSETS.fetch(request);
   }
 };

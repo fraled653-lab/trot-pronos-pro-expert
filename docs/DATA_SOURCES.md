@@ -17,6 +17,26 @@ La version gratuite commence avec les sources accessibles sans abonnement ni cl�
 - Le dépôt du code de l'API est sous MIT, mais cela ne concède pas de droits supplémentaires sur les données de courses. Vérifier les conditions applicables avant redistribution ou usage commercial.
 Documentation : https://github.com/open-pmu-api/open-pmu-api
 
+## PMU — programme, partants et résultats (adaptateur gratuit ajouté)
+- Base interrogée : https://online.turfinfo.api.pmu.fr/rest/client/1
+- Routes intégrées au Worker :
+  - `GET /api/pmu/programme?date=YYYY-MM-DD`
+  - `GET /api/pmu/course?date=YYYY-MM-DD&reunion=1&course=1`
+- Le premier endpoint tente de récupérer le programme ; le second interroge les participants et les rapports définitifs d'une course.
+- Cette interface alimente le site et l'application PMU mais n'est pas une API officiellement documentée avec contrat public. Le format, les en-têtes requis, la disponibilité et les conditions d'accès peuvent changer. Le Worker renvoie le statut HTTP amont et conserve les données brutes pour diagnostic.
+- Les rapports définitifs peuvent être absents avant la fin de la course ou avant leur publication officielle. Une réponse vide ou une erreur n'est pas interprétée comme une absence de course.
+- Les appels sont déclenchés à la demande par l'utilisateur ; ne pas mettre en place de collecte massive ou de polling fréquent. Respecter les éventuels en-têtes Retry-After.
+- Le code ne contourne pas de contrôle d'accès et n'utilise aucune clé payante. Avant toute redistribution ou usage commercial, vérifier les conditions applicables aux données PMU.
+- Référence technique indicative utilisée pour les chemins : https://online.turfinfo.api.pmu.fr/rest/client/1/programme/{DDMMYYYY} puis `/R{n}/C{n}/participants` et `/rapports-definitifs`. Ce sont des chemins observés dans des projets tiers, pas une spécification contractuelle du PMU.
+
+## Turfin Data — statistiques agrégées sous CC BY 4.0
+- Page : https://turfin.fr/turfin-data
+- Publie des tableaux CSV agrégés recalculés quotidiennement, avec des statistiques par discipline, âge, cotes, hippodrome, disqualifications et configuration de ferrure.
+- Licence annoncée : Creative Commons Attribution 4.0 (CC BY 4.0). Attribution demandée : « d'après les données PMU, analyse Turfin » avec le lien vers la page.
+- Les lignes brutes individuelles, historiques individuels complets et relevés de cotes ne sont pas redistribués dans ces exports. Ces CSV agrégés ne peuvent donc pas remplacer les partants ou résultats individuels.
+- Les exports ne sont pas encore importés automatiquement dans le Worker : les liens CSV doivent être identifiés et leur schéma validé avant intégration. Les statistiques agrégées peuvent servir de référence descriptive, jamais de données pré-course d'un cheval individuel.
+- Page de provenance et limites : https://turfin.fr/donnees
+
 ## LeTROT — référence officielle à intégrer sous contrôle
 Site : https://www.letrot.com/  
 Infonet : https://infonet.letrot.com/

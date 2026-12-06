@@ -1,4 +1,3 @@
-const OPEN_PMU_URL = "https://open-pmu-api.vercel.app/api/arrivees";
 const PMU_BASE = "https://online.turfinfo.api.pmu.fr/rest/client/1";
 const HARNESS_API_BASE = "https://api.harnessracingapi.com/v1";
 function validDate(value) {
@@ -22,31 +21,6 @@ async function pmuRequest(path) {
     retryAfter: response.headers.get("retry-after"),
     payload,
     raw: payload === null ? body : undefined
-  };
-}
-function first(obj, ...keys) { for (const key of keys) if (obj?.[key] != null) return obj[key]; return null; }
-function normalizeRace(raw) {
-  const detail = raw.arrivee_details && typeof raw.arrivee_details === "object" ? raw.arrivee_details : {};
-  // Open PMU documents these as arrival details, not a complete list of starters.
-  const arrivalDetails = Object.entries(detail).map(([number, item]) => ({
-    numero:number, nom:first(item,"nom_cheval","nom","cheval"),
-    driver:first(item,"nom_jockey","driver","jockey"),
-    entraineur:first(item,"nom_entraineur","entraineur","trainer"),
-    arrivee:first(item,"position","place"), musique:first(item,"musique"),
-    cotes:first(item,"cotes"), gains:first(item,"gains"),
-    disqualifie:Boolean(first(item,"disqualifie","disqualified")), raw:item
-  }));
-  return {
-    reunion:first(raw,"r/c","reunion","reunion_numero"),
-    course:first(raw,"course","course_numero"),
-    reunion_course:first(raw,"prix","nom","libelle"),
-    hippodrome:first(raw,"lieu","hippodrome","racecourse"),
-    heure_depart:first(raw,"heure_depart","heure","start_time"),
-    distance_m:first(raw,"distance","distance_m"),
-    discipline:first(raw,"type","discipline","specialite"),
-    nombre_partants:first(raw,"partants","nombre_partants"),
-    arrivee:first(raw,"arrivee","ordre_arrivee","ordre") || [],
-    chevaux_arrivee_details:arrivalDetails, raw
   };
 }
 function json(data,status=200,extraHeaders={}){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...extraHeaders}});}
@@ -102,28 +76,6 @@ export default {
         const [participants,rapports]=await Promise.all([pmuRequest(base+"/participants"),pmuRequest(base+"/rapports-definitifs")]);
         return json({date,reunion:Number(reunion),course:Number(course),source:"API publique PMU",collected_at:new Date().toISOString(),participants:{available:participants.ok,status:participants.status,data:participants.payload,message:participants.ok?null:"Partants indisponibles auprès du PMU."},resultats:{available:rapports.ok,status:rapports.status,data:rapports.payload,message:rapports.ok?null:"Résultats définitifs pas encore publiés ou indisponibles."},warning:"Les rapports ne sont consultables qu'après publication officielle. Interface publique non officiellement documentée."});
       } catch(error){return json({detail:"Impossible de joindre les données de cette course au PMU.",reason:String(error)},502);}
-    }
-    if(url.pathname==="/api/results") {
-      const date=url.searchParams.get("date");
-      if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({detail:"Paramètre date requis au format YYYY-MM-DD"},400);
-      if(date>"2026-10-31") return json({detail:"Date hors couverture : Open PMU publie actuellement des données jusqu'au 31/10/2026.",max_date:"2026-10-31",hint:"Choisissez une date antérieure ou égale au 31 octobre 2026."},400);
-      const params=new URLSearchParams({date:date.slice(5,7)+"/"+date.slice(8,10)+"/"+date.slice(0,4)});
-      const hippo=url.searchParams.get("hippo"); if(hippo) params.set("hippo",hippo);
-      try {
-        const response=await fetch(OPEN_PMU_URL+"?"+params.toString(),{headers:{"accept":"application/json"}});
-        const body=await response.text();
-        if(!response.ok) {
-          const retryAfter=response.headers.get("retry-after");
-          const limited=response.status===429;
-          return json({detail:limited?"Open PMU limite temporairement les requêtes. Respectez le délai indiqué avant un nouvel essai.":"Open PMU a refusé la requête.",upstream_status:response.status,retry_after:retryAfter,hint:"La limitation provient de la source externe, pas du backend Python."},limited?503:502,retryAfter?{"retry-after":retryAfter}:{});
-        }
-        let payload; try{payload=JSON.parse(body);}catch{return json({detail:"La source Open PMU a renvoyé une réponse non JSON.",upstream_status:response.status},502);}
-        if(payload?.error) return json({detail:"La source Open PMU signale une erreur.",source_message:payload.message||null},502);
-        const rawRaces=Array.isArray(payload)?payload:first(payload,"message","courses","arrivees","results","data")||[];
-        let races=rawRaces.filter(x=>x&&typeof x==="object").map(normalizeRace);
-        if(url.searchParams.get("discipline")==="trot") races=races.filter(r=>String(r.discipline||"").toLowerCase().includes("trot"));
-        return json({date,source:"Open PMU API (résultats historiques, disponibilité non garantie)",collected_at:new Date().toISOString(),is_future_entries_feed:false,count:races.length,courses:races,warning:"Résultats historiques uniquement. La documentation indique une couverture jusqu'au 31/10/2026. Les détails individuels ne représentent pas nécessairement tous les partants."});
-      } catch(error){return json({detail:"Impossible de joindre la source historique Open PMU.",reason:String(error)},502);}
     }
     if(url.pathname.startsWith("/api/")) return json({detail:"Route API inconnue"},404);
     return env.ASSETS.fetch(request);

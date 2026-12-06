@@ -69,6 +69,19 @@ Documentation : https://github.com/open-pmu-api/open-pmu-api
 - Les appels sont déclenchés à la demande ; pas de collecte massive ni de polling fréquent. Respecter les éventuels en-têtes Retry-After.
 - Statut : accès technique observé, mais droits de collecte, conservation et réutilisation/redistribution des données non établis par une licence ouverte. Ne pas présenter ces données comme open data ni les redistribuer sans autorisation ou conditions explicites.
 
+## Harness Racing API — résultats quotidiens français, offre gratuite limitée
+- Site : https://harnessracingapi.com/
+- Documentation : https://harnessracingapi.com/documentation
+- Couverture France annoncée par le fournisseur : historique en cours de constitution depuis 1985 ; la documentation publique mentionne une couverture variable selon les pays et les champs. Les chiffres de couverture doivent être revérifiés dans l'API avant toute analyse.
+- Offre gratuite : résultats de la veille uniquement, tous pays, 100 appels/jour et 10 appels/minute. L'offre gratuite ne donne pas accès à l'archive complète, aux partants futurs ni aux statistiques avancées.
+- Archive complète : offre payante ; non utilisée dans ce projet.
+- Conditions : https://harnessracingapi.com/terms
+- Les conditions permettent d'utiliser les données dans sa propre application, mais interdisent la revente, la republication en masse, la redistribution sous forme de flux/API et le téléchargement massif visant à reconstruire leur base. Respecter les quotas et garder la clé privée.
+- Intégration Worker : `GET /api/harness/france/yesterday`, proxy des résultats de la veille pour `country=FR`. La clé doit être configurée côté Cloudflare sous le secret `HARNESS_RACING_API_KEY`; elle ne doit jamais être commise dans GitHub ou envoyée dans le frontend.
+- Le Worker ne télécharge pas l'archive, ne constitue pas de copie locale complète et ne fournit pas de flux de redistribution. Une mise en cache HTTP de 15 minutes réduit les appels répétés.
+- Statut : connecteur ajouté au code, mais non opérationnel tant que le secret API n'est pas configuré et que le Worker n'a pas été redéployé et testé.
+- Source des limites et conditions : documentation et conditions officielles du fournisseur (liens ci-dessus).
+
 ## Geny — import automatisé non autorisé par les CGU actuelles
 - Site : https://www.geny.com/
 - Conditions générales : https://www.geny.com/informations-legales/cgu

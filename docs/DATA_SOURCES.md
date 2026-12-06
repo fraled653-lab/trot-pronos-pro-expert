@@ -5,7 +5,37 @@ Mise à jour : 6 décembre 2026.
 ## Objectif
 La version gratuite commence avec les sources accessibles sans abonnement ni clé payante. Une source n'est intégrée qu'après vérification de son format, de sa disponibilité et de ses conditions d'utilisation. La licence du code d'un projet tiers ne donne pas automatiquement des droits sur les données qu'il expose.
 
-## Open PMU API — archives de résultats
+## Sources gratuites avec licence de réutilisation identifiée
+
+### Huggy Database — échantillon de courses françaises sous CC BY 4.0
+- Dataset : https://huggingface.co/datasets/huggy-engine/horse-racing-database-fr
+- Licence indiquée pour le dépôt public : CC BY 4.0 ; attribution à Huggy Database / huggydatabase.com obligatoire.
+- Contenu gratuit vérifié : échantillon du premier trimestre 1999, 931 courses dans `courses.csv` et 932 lignes environ dans `rapports.csv`.
+- Champs de courses : date, hippodrome, numéro et nom de course, discipline (dont attelé et monté), distance, nombre de partants, type de piste, état du terrain, pénétromètre, réduction kilométrique et temps total du gagnant, allocation.
+- Limites importantes : échantillon de trois mois seulement ; il ne contient ni table des partants, ni fiches chevaux, drivers ou entraîneurs. Les clés de liaison entre courses et rapports sont obfusquées dans l'échantillon ; le producteur indique que les clés peuvent être demandées gratuitement.
+- La licence CC BY 4.0 s'applique uniquement à cet échantillon publié. L'archive complète 1996–2026 est payante et n'est pas couverte par cette licence.
+- Usage retenu : petit jeu de test légal pour valider l'import CSV, les conversions de dates/devise, la discipline trot et les contrôles de qualité. Ne pas extrapoler ses trois mois à une couverture historique complète.
+- Attribution à conserver : « Huggy Database — échantillon de courses françaises, CC BY 4.0 », lien vers le dataset.
+- Détails de licence et périmètre : https://huggingface.co/datasets/huggy-engine/horse-racing-database-fr
+
+### Turfin Data — statistiques agrégées sous CC BY 4.0
+- Page : https://turfin.fr/turfin-data
+- Publie des tableaux CSV agrégés recalculés quotidiennement, avec des statistiques par discipline, âge, cotes, hippodrome, disqualifications et configuration de ferrure.
+- Licence annoncée : Creative Commons Attribution 4.0 (CC BY 4.0). Attribution demandée : « d'après les données PMU, analyse Turfin » avec le lien vers la page.
+- Les statistiques agrégées ne sont pas un historique individuel de chaque cheval et ne remplacent pas les partants ou résultats détaillés.
+- Usage retenu : références statistiques descriptives et contrôle de cohérence agrégé ; ne pas reconstruire des lignes individuelles à partir de ces agrégats.
+- Page de provenance et limites : https://turfin.fr/donnees
+
+### IFCE / SIRE — identité publique des équidés sous Licence Ouverte
+- Jeu de données : https://www.data.gouv.fr/datasets/fichier-des-equides
+- Producteur : Institut français du cheval et de l'équitation (IFCE), système SIRE.
+- Licence indiquée : Licence Ouverte / Open Licence.
+- Contenu : nom, race, sexe, robe, date et pays de naissance, date de mort pour les équidés immatriculés en France depuis 1976.
+- Limite : ce fichier n'est pas une base de courses ; il ne fournit pas les performances, partants, chronos, entraîneurs ou drivers.
+- Usage retenu : référentiel complémentaire pour vérifier l'identité, le sexe, la race et l'année de naissance d'un cheval, avec rapprochement prudent sur le nom et gestion des homonymes.
+- Source et licence : https://www.data.gouv.fr/datasets/fichier-des-equides
+
+## Open PMU API — archives de résultats, droits sur les données à clarifier
 - Endpoint : https://open-pmu-api.vercel.app/api/arrivees
 - Requêtes simples documentées sans clé.
 - Paramètres : date (MM/DD/YYYY), hippodrome ou nom du prix.
@@ -13,55 +43,39 @@ La version gratuite commence avec les sources accessibles sans abonnement ni cl�
 - Les réponses peuvent contenir discipline, hippodrome, distance, nombre de partants, arrivée et certains détails de chevaux.
 - Les détails individuels montrés dans l'exemple de la documentation peuvent être limités aux chevaux classés dans les premiers rangs ; ils ne constituent pas nécessairement une liste exhaustive des partants.
 - Aucune garantie de disponibilité, aucun engagement de débit et aucune pagination ne sont publiés.
-- Usage actuel : archive exploratoire, pas flux du programme du jour.
-- Le dépôt du code de l'API est sous MIT, mais cela ne concède pas de droits supplémentaires sur les données de courses. Vérifier les conditions applicables avant redistribution ou usage commercial.
+- Le dépôt du code de l'API est sous MIT, mais sa documentation précise que cette licence ne concède aucun droit particulier sur les données de courses.
+- Statut : source technique publique utile pour exploration et tests ciblés, mais **ne pas considérer les données comme librement réutilisables ou redistribuables** sans confirmation des droits applicables auprès du détenteur des données.
 Documentation : https://github.com/open-pmu-api/open-pmu-api
 
-## PMU — programme, partants et résultats (adaptateur gratuit ajouté)
+## PMU — programme, partants et résultats (adaptateur gratuit ajouté, droits à confirmer)
 - Base interrogée : https://online.turfinfo.api.pmu.fr/rest/client/1
 - Routes intégrées au Worker :
   - `GET /api/pmu/programme?date=YYYY-MM-DD`
   - `GET /api/pmu/course?date=YYYY-MM-DD&reunion=1&course=1`
 - Le premier endpoint tente de récupérer le programme ; le second interroge les participants et les rapports définitifs d'une course.
-- Cette interface alimente le site et l'application PMU mais n'est pas une API officiellement documentée avec contrat public. Le format, les en-têtes requis, la disponibilité et les conditions d'accès peuvent changer. Le Worker renvoie le statut HTTP amont et conserve les données brutes pour diagnostic.
-- Les rapports définitifs peuvent être absents avant la fin de la course ou avant leur publication officielle. Une réponse vide ou une erreur n'est pas interprétée comme une absence de course.
-- Les appels sont déclenchés à la demande par l'utilisateur ; ne pas mettre en place de collecte massive ou de polling fréquent. Respecter les éventuels en-têtes Retry-After.
-- Le code ne contourne pas de contrôle d'accès et n'utilise aucune clé payante. Avant toute redistribution ou usage commercial, vérifier les conditions applicables aux données PMU.
-- Référence technique indicative utilisée pour les chemins : https://online.turfinfo.api.pmu.fr/rest/client/1/programme/{DDMMYYYY} puis `/R{n}/C{n}/participants` et `/rapports-definitifs`. Ce sont des chemins observés dans des projets tiers, pas une spécification contractuelle du PMU.
+- Cette interface n'est pas une API officiellement documentée avec contrat public. Le format, les en-têtes requis, la disponibilité et les conditions d'accès peuvent changer.
+- Les appels sont déclenchés à la demande ; pas de collecte massive ni de polling fréquent. Respecter les éventuels en-têtes Retry-After.
+- Statut : accès technique observé, mais droits de collecte, conservation et réutilisation/redistribution des données non établis par une licence ouverte. Ne pas présenter ces données comme open data ni les redistribuer sans autorisation ou conditions explicites.
 
-## Turfin Data — statistiques agrégées sous CC BY 4.0
-- Page : https://turfin.fr/turfin-data
-- Publie des tableaux CSV agrégés recalculés quotidiennement, avec des statistiques par discipline, âge, cotes, hippodrome, disqualifications et configuration de ferrure.
-- Licence annoncée : Creative Commons Attribution 4.0 (CC BY 4.0). Attribution demandée : « d'après les données PMU, analyse Turfin » avec le lien vers la page.
-- Les lignes brutes individuelles, historiques individuels complets et relevés de cotes ne sont pas redistribués dans ces exports. Ces CSV agrégés ne peuvent donc pas remplacer les partants ou résultats individuels.
-- Les exports ne sont pas encore importés automatiquement dans le Worker : les liens CSV doivent être identifiés et leur schéma validé avant intégration. Les statistiques agrégées peuvent servir de référence descriptive, jamais de données pré-course d'un cheval individuel.
-- Page de provenance et limites : https://turfin.fr/donnees
-
-## Geny — historique consultable, import automatisé non autorisé par les CGU actuelles
+## Geny — import automatisé non autorisé par les CGU actuelles
 - Site : https://www.geny.com/
-- Le guide Geny décrit des informations utiles à l'analyse historique : records absolus et par spécialité, records sur parcours/distance, musique et statistiques des professionnels. La fiche de course passée peut également présenter la cote et le déroulement.
-- Documentation d'aide : https://www.geny.com/web/aide/index.html
 - Conditions générales : https://www.geny.com/informations-legales/cgu
-- Point juridique bloquant : l'article III.4 des CGU consultées interdit notamment le téléchargement des informations, la copie du site et l'extraction ou la réutilisation de parties substantielles ou non des bases de données et archives, y compris à des fins privées, sans autorisation écrite préalable de MATCHEM.
-- En conséquence, TROT PRONOS PRO EXPERT ne doit pas scraper Geny, automatiser la collecte, télécharger ses archives, ni importer ses fiches de courses/chevaux sans autorisation écrite préalable. Le fait qu'une page ou un compte soit gratuit ne vaut pas autorisation de réutilisation.
-- Statut d'intégration : **désactivé / non connecté**. Une intégration ne pourra être développée qu'après obtention d'une autorisation écrite précisant les données, le volume, la conservation et la redistribution permise.
-- Geny reste une référence documentaire consultable manuellement par l'utilisateur dans le cadre des conditions du site ; aucune donnée Geny n'est copiée dans notre base.
+- L'article III.4 des CGU consultées interdit notamment le téléchargement des informations, la copie du site et l'extraction ou la réutilisation de parties de ses bases de données et archives sans autorisation écrite préalable de MATCHEM.
+- En conséquence, pas de scraping, collecte automatisée ou import de ses archives sans autorisation écrite.
+- Statut : désactivé / non connecté.
 
 ## Autres médias hippiques — pas de collecte automatique
 ### Le Veinard
 - Site : https://www.leveinard.com/
-- Source éditoriale potentielle ; accès gratuit variable.
-- Aucune extraction automatisée ni réutilisation des contenus sans autorisation vérifiée.
+- Source éditoriale potentielle ; accès gratuit variable. Aucune extraction automatisée ni réutilisation des contenus sans autorisation vérifiée.
 
 ### Turf Journal
 - Site : https://turfjournal.com/
-- Source candidate à vérifier pour les données publiquement présentées.
-- Pas de collecte automatisée tant que les conditions de réutilisation et un flux autorisé ne sont pas établis.
+- Source candidate à vérifier. Pas de collecte automatisée tant que les conditions de réutilisation et un flux autorisé ne sont pas établis.
 
 ### Paris-Turf
 - Site : https://www.paris-turf.com/
-- Presse hippique ; accès gratuit variable selon les contenus.
-- Pas d'extraction automatisée ni de réutilisation des contenus sans autorisation vérifiée.
+- Presse hippique ; accès gratuit variable. Pas d'extraction automatisée ni de réutilisation des contenus sans autorisation vérifiée.
 
 ## LeTROT — référence officielle à intégrer sous contrôle
 Site : https://www.letrot.com/  
@@ -70,17 +84,19 @@ Infonet : https://infonet.letrot.com/
 LeTROT est la référence métier prioritaire pour le calendrier, les engagements, partants, fiches chevaux et résultats du trot français. À ce stade, aucune API publique officielle documentée n'a été validée pour une intégration automatisée gratuite. Ne pas scraper à grande échelle, contourner de protection, ni supposer qu'une page web autorise la réutilisation automatisée. L'intégration attendra une interface publique autorisée, un export réutilisable ou un accord.
 
 ## Equidia — source éditoriale complémentaire
-Equidia peut apporter vidéos, replays, commentaires et contexte éditorial. Ce n'est pas la source structurée prioritaire pour alimenter automatiquement les partants et variables statistiques. Aucun contenu ne sera réutilisé sans vérifier les droits applicables.
+Equidia peut apporter vidéos, replays, commentaires et contexte éditorial. Aucun contenu ne sera réutilisé sans vérifier les droits applicables.
 
 ## Sources payantes exclues
 Les API commerciales proposant historiques enrichis, chronos, ferrures, cotes historisées et exports sont exclues tant qu'aucun budget n'est autorisé.
 
 ## Plan d'enrichissement historique autorisé
-1. Exploiter les réponses historiques Open PMU déjà disponibles, en respectant les limites de débit et en conservant la réponse brute, la source, la date de collecte et la couverture réelle.
-2. Compléter uniquement avec des sources proposant explicitement un accès automatisable et des droits de réutilisation compatibles, ou avec des jeux de données dont la licence autorise clairement l'usage prévu.
-3. Ne pas compléter les champs absents par extraction de Geny. Conserver les valeurs inconnues comme nulles.
-4. Avant toute intégration d'une nouvelle source, documenter sa licence, son mode d'accès, les champs, les limites, la date de validité et les règles de conservation.
-5. Les archives historiques ne doivent jamais être mélangées aux données disponibles avant le départ sans horodatage de disponibilité.
+1. Intégrer d'abord l'échantillon Huggy CC BY 4.0 comme jeu de validation technique, avec attribution et conservation de sa licence.
+2. Étudier l'import des CSV Turfin Data pour les seules statistiques agrégées, en respectant l'attribution CC BY 4.0.
+3. Étudier l'import du fichier IFCE/SIRE comme référentiel d'identité des équidés, en respectant la Licence Ouverte et les règles de rapprochement.
+4. Continuer à tester Open PMU et l'interface PMU uniquement dans le cadre permis par leurs conditions ; ne pas assimiler accès public à licence de réutilisation.
+5. Ne pas compléter les champs absents par extraction de Geny. Conserver les valeurs inconnues comme nulles.
+6. Avant toute intégration d'une nouvelle source, documenter sa licence, son mode d'accès, les champs, les limites, la date de validité et les règles de conservation.
+7. Les archives historiques ne doivent jamais être mélangées aux données disponibles avant le départ sans horodatage de disponibilité.
 
 ## Traçabilité obligatoire
 Pour chaque donnée importée, conserver autant que possible : source et URL/identifiant ; date de course ; heure UTC de collecte ; moment où l'information était disponible ; champs fournis et absents ; licence/conditions et attribution ; copie brute ou empreinte pour audit. Une valeur absente reste inconnue : ne jamais la remplacer par zéro ou une valeur inventée.

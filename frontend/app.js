@@ -1,7 +1,8 @@
 const API_BASE = window.TROT_API_BASE || ""; // API même origine ; définir TROT_API_BASE si l’API est hébergée ailleurs.
 const $ = id => document.getElementById(id);
-const today = new Date();
-$("raceDate").value = new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+// Dernière date actuellement documentée par Open PMU.
+$("raceDate").max = "2026-10-31";
+$("raceDate").value = "2026-10-31";
 
 function esc(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderRace(r){
@@ -17,7 +18,7 @@ async function loadResults(){
     const races=data.courses||[];$("raceCount").textContent=races.length;$("trotCount").textContent=races.filter(r=>String(r.discipline||"").toLowerCase().includes("trot")).length;$("detailCount").textContent=races.reduce((n,r)=>n+(r.chevaux_details||[]).length,0);
     $("results").className="results";$("results").innerHTML=races.length?races.map(renderRace).join(""):'<p class="empty">Aucune course identifiée. Vérifiez la couverture de la source : cela ne prouve pas qu’il n’y avait aucune course.</p>';
     $("apiStatus").textContent="Source répondante";$("sourceLabel").textContent=data.source||"Source historique";
-  }catch(e){$("apiStatus").textContent="Connexion indisponible";$("results").innerHTML=`<p class="empty">${esc(e.message)}<br>Vérifiez que le backend Python est démarré.</p>`;}
+  }catch(e){$("apiStatus").textContent="Erreur API";$("results").innerHTML=`<p class="empty">${esc(e.message)}<br>Le service API est hébergé sur Cloudflare Workers ; aucun backend Python local n'est requis.</p>`;}
   finally{$("loadBtn").disabled=false;$("loadBtn").textContent="Récupérer les résultats historiques";}
 }
 $("loadBtn").addEventListener("click",loadResults);

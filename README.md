@@ -14,9 +14,16 @@ PWA mobile et API d'analyse des courses de trot français (attelé et monté).
 
 ## API Worker
 - `GET /health`
+- `GET /api/ifce/meta` — provenance et date d'extraction du référentiel public IFCE.
+- `GET /api/ifce/trotteurs?nom=...&limite=20` — recherche de Trotteurs Français.
+- `GET /api/ifce/trotteur?id=...` — fiche individuelle et généalogie disponible.
+
 - `GET /api/pmu/programme?date=YYYY-MM-DD` — programme public PMU.
 - `GET /api/pmu/course?date=YYYY-MM-DD&reunion=1&course=1` — partants et rapports définitifs d'une course.
 - Les rapports définitifs peuvent ne pas être publiés avant la fin de la course.
+
+## Référentiel des trotteurs français
+L'application interroge à la demande l'API Équidés (service indépendant) qui expose une extraction datée des fiches publiques IFCE/SIRE. La recherche est filtrée sur la race « Trotteur Français ». Les fiches peuvent fournir nom, race, sexe, année/date de naissance, robe et généalogie selon disponibilité. Le service ne fournit pas un historique des courses, des chronos, des partants, des drivers ou des entraîneurs. Les réponses sont consultées à la demande et ne sont pas importées dans une base locale persistante. L'interface affiche la source et la date d'extraction pour respecter la Licence Ouverte. L'API est sans clé ni compte.
 
 ## Sources gratuites
 1. **PMU public** : programme, participants et rapports par course via une interface non officiellement documentée. Disponible sans clé dans les essais connus, mais sans garantie de stabilité, de disponibilité ou de quota. Requêtes à la demande uniquement.

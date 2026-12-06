@@ -1,4 +1,28 @@
 const OPEN_PMU_URL = "https://open-pmu-api.vercel.app/api/arrivees";
+const PMU_BASE = "https://online.turfinfo.api.pmu.fr/rest/client/1";
+function validDate(value) {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value || "")) return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+function pmuDate(value) {
+  return value.slice(8, 10) + value.slice(5, 7) + value.slice(0, 4);
+}
+async function pmuRequest(path) {
+  const response = await fetch(PMU_BASE + path, {
+    headers: { "accept": "application/json", "user-agent": "TrotPronosProExpert/0.3" }
+  });
+  const body = await response.text();
+  let payload = null;
+  try { payload = body ? JSON.parse(body) : null; } catch {}
+  return {
+    ok: response.ok,
+    status: response.status,
+    retryAfter: response.headers.get("retry-after"),
+    payload,
+    raw: payload === null ? body : undefined
+  };
+}
 function first(obj, ...keys) { for (const key of keys) if (obj?.[key] != null) return obj[key]; return null; }
 function normalizeRace(raw) {
   const detail = raw.arrivee_details && typeof raw.arrivee_details === "object" ? raw.arrivee_details : {};

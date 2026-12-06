@@ -46,6 +46,7 @@ export default {
     if (url.pathname === "/api/results") {
       const date = url.searchParams.get("date");
       if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({detail:"Paramètre date requis au format YYYY-MM-DD"},400);
+      if (date > "2026-10-31") return json({detail:"Date hors couverture : Open PMU publie actuellement des données jusqu'au 31/10/2026.",max_date:"2026-10-31",hint:"Choisissez une date antérieure ou égale au 31 octobre 2026."},400);
       const params = new URLSearchParams({date: date.slice(5,7)+"/"+date.slice(8,10)+"/"+date.slice(0,4)});
       const hippo = url.searchParams.get("hippo");
       if (hippo) params.set("hippo", hippo);
@@ -53,9 +54,9 @@ export default {
         const response = await fetch(OPEN_PMU_URL+"?"+params.toString(), {headers:{"accept":"application/json"}});
         const body = await response.text();
         if (!response.ok) return json({
-          detail:"La source Open PMU a refusé la requête.",
+          detail: response.status === 429 ? "Open PMU limite temporairement les requêtes. Réessayez plus tard." : "Open PMU a refusé la requête.",
           upstream_status:response.status,
-          hint:"Vérifiez la date : la couverture publiée de cette source s'arrête au 31/10/2026."
+          hint:"L'API tourne sur Cloudflare Workers ; aucun backend Python local n'est requis. Vérifiez le statut HTTP de la source."
         },502);
         let payload;
         try { payload = JSON.parse(body); } catch {

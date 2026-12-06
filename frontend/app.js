@@ -53,7 +53,8 @@ async function loadIfceHorse(id,button){
   }catch(e){button.textContent=e.message;}
   finally{button.disabled=false;}
 }
-\nconst API_BASE = window.TROT_API_BASE || "";
+
+const API_BASE = window.TROT_API_BASE || "";
 const $ = id => document.getElementById(id);
 
 function pick(obj,keys){for(const k of keys)if(obj?.[k]!=null)return obj[k];return null;}

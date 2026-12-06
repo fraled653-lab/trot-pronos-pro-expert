@@ -10,3 +10,9 @@ button{width:100%;margin-top:16px;padding:13px;border:0;border-radius:10px;backg
 .results.empty{color:var(--muted);font-size:13px}.race{border-top:1px solid var(--line);padding:14px 0}.race:first-child{border-top:0}.race-head{display:flex;justify-content:space-between;gap:10px}.race h3{margin:0;font-size:16px}.race p{margin:4px 0;color:var(--muted);font-size:12px}.pill{font-size:10px;border:1px solid var(--line);border-radius:99px;padding:3px 7px;color:var(--green);height:max-content}.horse-list{margin-top:9px;display:grid;gap:7px}.horse{display:grid;grid-template-columns:28px 1fr;gap:8px;font-size:12px;color:#d9e7de}.num{background:#234638;border-radius:7px;text-align:center;padding:2px;font-weight:700}
 .warning{border-color:#705b32;background:#241f14}.warning p{font-size:13px;color:#d8cba9;margin-bottom:0}footer{text-align:center;color:#71877b;font-size:11px;padding:20px}
 @media(min-width:600px){main{padding-top:32px}.panel{padding:22px}.stats article{padding:18px}}
+
+.ifce-detail{margin-top:12px;padding:12px;background:#0c1915;border:1px solid var(--line);border-radius:10px}
+.ifce-detail h4{margin:0 0 8px;font-size:14px}
+.ifce-detail dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.ifce-detail dl div{min-width:0}.ifce-detail dt{font-size:10px;color:var(--muted)}.ifce-detail dd{margin:1px 0 0;font-size:12px;overflow-wrap:anywhere}
+.ifce-detail-btn{margin-top:10px;padding:9px;font-size:12px}

@@ -11,7 +11,7 @@ La version gratuite commence avec les sources accessibles sans abonnement ni cl�
 - Paramètres : date (MM/DD/YYYY), hippodrome ou nom du prix.
 - Couverture annoncée dans la documentation consultée : 22/01/2004 au 31/10/2026 ; dernière mise à jour annoncée : 04/11/2026.
 - Les réponses peuvent contenir discipline, hippodrome, distance, nombre de partants, arrivée et certains détails de chevaux.
-- Les détails individuels montrés dans l'exemple de la documentation sont limités aux chevaux classés dans les premiers rangs ; ils ne constituent pas une liste exhaustive des partants.
+- Les détails individuels montrés dans l'exemple de la documentation peuvent être limités aux chevaux classés dans les premiers rangs ; ils ne constituent pas nécessairement une liste exhaustive des partants.
 - Aucune garantie de disponibilité, aucun engagement de débit et aucune pagination ne sont publiés.
 - Usage actuel : archive exploratoire, pas flux du programme du jour.
 - Le dépôt du code de l'API est sous MIT, mais cela ne concède pas de droits supplémentaires sur les données de courses. Vérifier les conditions applicables avant redistribution ou usage commercial.
@@ -37,41 +37,31 @@ Documentation : https://github.com/open-pmu-api/open-pmu-api
 - Les exports ne sont pas encore importés automatiquement dans le Worker : les liens CSV doivent être identifiés et leur schéma validé avant intégration. Les statistiques agrégées peuvent servir de référence descriptive, jamais de données pré-course d'un cheval individuel.
 - Page de provenance et limites : https://turfin.fr/donnees
 
-## Presse hippique gratuite — sources de recoupement éditorial
-Ces sites peuvent aider l'utilisateur à confronter l'analyse automatique aux avis de la presse. Ils ne sont pas considérés comme des fournisseurs de données structurées du moteur tant qu'un flux réutilisable, une autorisation et un schéma stable n'ont pas été vérifiés.
+## Geny — historique consultable, import automatisé non autorisé par les CGU actuelles
+- Site : https://www.geny.com/
+- Le guide Geny décrit des informations utiles à l'analyse historique : records absolus et par spécialité, records sur parcours/distance, musique et statistiques des professionnels. La fiche de course passée peut également présenter la cote et le déroulement.
+- Documentation d'aide : https://www.geny.com/web/aide/index.html
+- Conditions générales : https://www.geny.com/informations-legales/cgu
+- Point juridique bloquant : l'article III.4 des CGU consultées interdit notamment le téléchargement des informations, la copie du site et l'extraction ou la réutilisation de parties substantielles ou non des bases de données et archives, y compris à des fins privées, sans autorisation écrite préalable de MATCHEM.
+- En conséquence, TROT PRONOS PRO EXPERT ne doit pas scraper Geny, automatiser la collecte, télécharger ses archives, ni importer ses fiches de courses/chevaux sans autorisation écrite préalable. Le fait qu'une page ou un compte soit gratuit ne vaut pas autorisation de réutilisation.
+- Statut d'intégration : **désactivé / non connecté**. Une intégration ne pourra être développée qu'après obtention d'une autorisation écrite précisant les données, le volume, la conservation et la redistribution permise.
+- Geny reste une référence documentaire consultable manuellement par l'utilisateur dans le cadre des conditions du site ; aucune donnée Geny n'est copiée dans notre base.
 
+## Autres médias hippiques — pas de collecte automatique
 ### Le Veinard
 - Site : https://www.leveinard.com/
-- Des informations gratuites sont annoncées pour les partants officiels, résultats, rapports et commentaires de course ; la Centrale du Veinard et certains pronostics détaillés sont réservés aux abonnés.
-- Usage envisagé : consultation humaine et comparaison éditoriale uniquement. Ne pas automatiser l'extraction des pronostics ou redistribuer les commentaires sans vérifier les conditions et droits applicables.
-- Référence descriptive : https://www.turfoo.fr/presse-hippique/le-veinard/
-
-### Geny
-- Site : https://www.geny.com/
-- Programme, partants, fiches chevaux, drivers, entraîneurs, résultats et contenus de pronostics sont consultables selon les rubriques et leurs conditions d'accès.
-- Usage envisagé : source de vérification manuelle et de comparaison. Ne pas supposer que le contenu éditorial ou les fiches peuvent être aspirés ou redistribués automatiquement.
-- Référence : https://www.geny.com/
+- Source éditoriale potentielle ; accès gratuit variable.
+- Aucune extraction automatisée ni réutilisation des contenus sans autorisation vérifiée.
 
 ### Turf Journal
 - Site : https://turfjournal.com/
-- Le site se présente comme un média hippique gratuit avec programme, pronostics, partants et résultats.
-- Statut : source candidate à tester course par course ; exactitude, provenance des données, stabilité technique et droits de réutilisation restent à vérifier.
-- Usage envisagé : comparaison humaine uniquement avant validation complémentaire.
-- Référence : https://turfjournal.com/
+- Source candidate à vérifier pour les données publiquement présentées.
+- Pas de collecte automatisée tant que les conditions de réutilisation et un flux autorisé ne sont pas établis.
 
 ### Paris-Turf
 - Site : https://www.paris-turf.com/
-- Presse hippique généraliste et source possible de commentaires et pronostics ; l'accès gratuit varie selon les contenus.
-- Usage envisagé : recoupement éditorial manuel, sans extraction automatisée ni réutilisation des contenus sans autorisation.
-- Référence : https://www.paris-turf.com/
-
-### Règle de traitement des pronostics de presse
-- Les pronostics de presse sont des avis externes, pas des faits ni des résultats.
-- Si une saisie manuelle est ajoutée ultérieurement, conserver le nom de la publication, la date/heure de capture, la course, les numéros cités et la référence consultable.
-- Comparer ces avis aux résultats après course sur un historique horodaté ; mesurer leur performance sur un échantillon suffisant avant de leur attribuer un poids.
-- Ne pas utiliser un pronostic publié après le départ comme variable pré-course.
-- Ne pas inventer les pronostics manquants et ne pas traiter l'absence d'un cheval dans un journal comme un signal négatif.
-- Ne pas scraper les sites, contourner les paywalls ou protections, ni republier leurs textes. Prioriser les liens vers les pages sources et la saisie manuelle autorisée.
+- Presse hippique ; accès gratuit variable selon les contenus.
+- Pas d'extraction automatisée ni de réutilisation des contenus sans autorisation vérifiée.
 
 ## LeTROT — référence officielle à intégrer sous contrôle
 Site : https://www.letrot.com/  
@@ -79,14 +69,18 @@ Infonet : https://infonet.letrot.com/
 
 LeTROT est la référence métier prioritaire pour le calendrier, les engagements, partants, fiches chevaux et résultats du trot français. À ce stade, aucune API publique officielle documentée n'a été validée pour une intégration automatisée gratuite. Ne pas scraper à grande échelle, contourner de protection, ni supposer qu'une page web autorise la réutilisation automatisée. L'intégration attendra une interface publique autorisée, un export réutilisable ou un accord.
 
-## PMU — programme et données publiques
-Le PMU est une source complémentaire à étudier pour programmes, partants, cotes et résultats. Certaines interfaces publiques ne sont pas officiellement documentées et peuvent changer sans préavis. Elles ne seront pas considérées comme une API stable avant validation technique et juridique. Les cotes doivent être horodatées et identifiées par opérateur.
-
 ## Equidia — source éditoriale complémentaire
 Equidia peut apporter vidéos, replays, commentaires et contexte éditorial. Ce n'est pas la source structurée prioritaire pour alimenter automatiquement les partants et variables statistiques. Aucun contenu ne sera réutilisé sans vérifier les droits applicables.
 
 ## Sources payantes exclues
 Les API commerciales proposant historiques enrichis, chronos, ferrures, cotes historisées et exports sont exclues tant qu'aucun budget n'est autorisé.
+
+## Plan d'enrichissement historique autorisé
+1. Exploiter les réponses historiques Open PMU déjà disponibles, en respectant les limites de débit et en conservant la réponse brute, la source, la date de collecte et la couverture réelle.
+2. Compléter uniquement avec des sources proposant explicitement un accès automatisable et des droits de réutilisation compatibles, ou avec des jeux de données dont la licence autorise clairement l'usage prévu.
+3. Ne pas compléter les champs absents par extraction de Geny. Conserver les valeurs inconnues comme nulles.
+4. Avant toute intégration d'une nouvelle source, documenter sa licence, son mode d'accès, les champs, les limites, la date de validité et les règles de conservation.
+5. Les archives historiques ne doivent jamais être mélangées aux données disponibles avant le départ sans horodatage de disponibilité.
 
 ## Traçabilité obligatoire
 Pour chaque donnée importée, conserver autant que possible : source et URL/identifiant ; date de course ; heure UTC de collecte ; moment où l'information était disponible ; champs fournis et absents ; licence/conditions et attribution ; copie brute ou empreinte pour audit. Une valeur absente reste inconnue : ne jamais la remplacer par zéro ou une valeur inventée.

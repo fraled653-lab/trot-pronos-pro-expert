@@ -47,18 +47,6 @@ La version gratuite commence avec les sources accessibles sans abonnement ni cl�
 - La fiche IFCE officielle reste la référence ; l'API est une extraction indépendante et datée.
 - Sources : https://www.data.gouv.fr/dataservices/api-equides et https://docs.api-equides.org/donnees/provenance/
 
-## Open PMU API — archives de résultats, droits sur les données à clarifier
-- Endpoint : https://open-pmu-api.vercel.app/api/arrivees
-- Requêtes simples documentées sans clé.
-- Paramètres : date (MM/DD/YYYY), hippodrome ou nom du prix.
-- Couverture annoncée dans la documentation consultée : 22/01/2004 au 31/10/2026 ; dernière mise à jour annoncée : 04/11/2026.
-- Les réponses peuvent contenir discipline, hippodrome, distance, nombre de partants, arrivée et certains détails de chevaux.
-- Les détails individuels montrés dans l'exemple de la documentation peuvent être limités aux chevaux classés dans les premiers rangs ; ils ne constituent pas nécessairement une liste exhaustive des partants.
-- Aucune garantie de disponibilité, aucun engagement de débit et aucune pagination ne sont publiés.
-- Le dépôt du code de l'API est sous MIT, mais sa documentation précise que cette licence ne concède aucun droit particulier sur les données de courses.
-- Statut : source technique publique utile pour exploration et tests ciblés, mais **ne pas considérer les données comme librement réutilisables ou redistribuables** sans confirmation des droits applicables auprès du détenteur des données.
-Documentation : https://github.com/open-pmu-api/open-pmu-api
-
 ## PMU — programme, partants et résultats (adaptateur gratuit ajouté, droits à confirmer)
 - Base interrogée : https://online.turfinfo.api.pmu.fr/rest/client/1
 - Routes intégrées au Worker :
@@ -118,7 +106,7 @@ Les API commerciales proposant historiques enrichis, chronos, ferrures, cotes hi
 1. Intégrer d'abord l'échantillon Huggy CC BY 4.0 comme jeu de validation technique, avec attribution et conservation de sa licence.
 2. Étudier l'import des CSV Turfin Data pour les seules statistiques agrégées, en respectant l'attribution CC BY 4.0.
 3. Étudier l'import du fichier IFCE/SIRE comme référentiel d'identité des équidés, en respectant la Licence Ouverte et les règles de rapprochement.
-4. Continuer à tester Open PMU et l'interface PMU uniquement dans le cadre permis par leurs conditions ; ne pas assimiler accès public à licence de réutilisation.
+4. Continuer à tester l'interface PMU uniquement dans le cadre permis par ses conditions ; ne pas assimiler accès public à licence de réutilisation.
 5. Ne pas compléter les champs absents par extraction de Geny. Conserver les valeurs inconnues comme nulles.
 6. Avant toute intégration d'une nouvelle source, documenter sa licence, son mode d'accès, les champs, les limites, la date de validité et les règles de conservation.
 7. Les archives historiques ne doivent jamais être mélangées aux données disponibles avant le départ sans horodatage de disponibilité.

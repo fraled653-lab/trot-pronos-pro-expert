@@ -24,7 +24,7 @@ function normalizeRace(raw) {
     chevaux_arrivee_details:arrivalDetails, raw
   };
 }
-function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});}
+function json(data,status=200,extraHeaders={}){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...extraHeaders}});}
 export default {
   async fetch(request,env) {
     const url=new URL(request.url);
@@ -38,7 +38,11 @@ export default {
       try {
         const response=await fetch(OPEN_PMU_URL+"?"+params.toString(),{headers:{"accept":"application/json"}});
         const body=await response.text();
-        if(!response.ok) return json({detail:response.status===429?"Open PMU limite temporairement les requêtes. Réessayez plus tard.":"Open PMU a refusé la requête.",upstream_status:response.status,hint:"L'API tourne sur Cloudflare Workers ; aucun backend Python local n'est requis."},502);
+        if(!response.ok) {
+          const retryAfter=response.headers.get("retry-after");
+          const limited=response.status===429;
+          return json({detail:limited?"Open PMU limite temporairement les requêtes. Respectez le délai indiqué avant un nouvel essai.":"Open PMU a refusé la requête.",upstream_status:response.status,retry_after:retryAfter,hint:"La limitation provient de la source externe, pas du backend Python."},limited?503:502,retryAfter?{"retry-after":retryAfter}:{});
+        }
         let payload; try{payload=JSON.parse(body);}catch{return json({detail:"La source Open PMU a renvoyé une réponse non JSON.",upstream_status:response.status},502);}
         if(payload?.error) return json({detail:"La source Open PMU signale une erreur.",source_message:payload.message||null},502);
         const rawRaces=Array.isArray(payload)?payload:first(payload,"message","courses","arrivees","results","data")||[];

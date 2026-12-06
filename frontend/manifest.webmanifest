@@ -1,0 +1,11 @@
+{
+  "name": "TROT PRONOS PRO EXPERT",
+  "short_name": "TROT PRONOS",
+  "description": "Analyse des courses de trot français",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1714",
+  "theme_color": "#102b25",
+  "lang": "fr",
+  "icons": []
+}

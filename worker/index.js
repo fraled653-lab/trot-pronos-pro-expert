@@ -1,7 +1,8 @@
 const OPEN_PMU_URL = "https://open-pmu-api.vercel.app/api/arrivees";
 const PMU_BASE = "https://online.turfinfo.api.pmu.fr/rest/client/1";
+const HARNESS_API_BASE = "https://api.harnessracingapi.com/v1";
 function validDate(value) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value || "")) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return false;
   const parsed = new Date(value + "T00:00:00Z");
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
@@ -53,6 +54,37 @@ export default {
   async fetch(request,env) {
     const url=new URL(request.url);
     if(url.pathname==="/health") return json({status:"ok",service:"trot-pronos-pro-expert-worker"});
+    if(url.pathname==="/api/harness/france/yesterday") {
+      if(!env.HARNESS_RACING_API_KEY) return json({
+        detail:"La clé Harness Racing API n'est pas configurée.",
+        setup:"Ajouter HARNESS_RACING_API_KEY comme secret dans les paramètres du Worker Cloudflare."
+      },503);
+      try {
+        const response=await fetch(HARNESS_API_BASE+"/results/yesterday?country=FR",{
+          headers:{"accept":"application/json","X-API-Key":env.HARNESS_RACING_API_KEY}
+        });
+        const body=await response.text();
+        let payload=null;
+        try { payload=body?JSON.parse(body):null; } catch {}
+        if(!response.ok) return json({
+          detail:"Harness Racing API a refusé la demande de résultats français.",
+          upstream_status:response.status,
+          source_message:payload?.message||payload?.error||null,
+          retry_after:response.headers.get("retry-after")||null
+        },response.status===429?503:502,response.headers.get("retry-after")?{"retry-after":response.headers.get("retry-after")}:{});
+        if(payload===null) return json({detail:"Harness Racing API a renvoyé une réponse non JSON."},502);
+        return json({
+          source:"Harness Racing API",
+          country:"FR",
+          scope:"Résultats de la veille uniquement — offre gratuite",
+          collected_at:new Date().toISOString(),
+          data:payload,
+          notice:"Données affichées dans l'application selon les conditions du fournisseur. Pas de téléchargement massif, reconstruction d'archive ni redistribution en flux."
+        },200,{"cache-control":"public, max-age=900"});
+      } catch(error) {
+        return json({detail:"Impossible de joindre Harness Racing API.",reason:String(error)},502);
+      }
+    }
     if(url.pathname==="/api/pmu/programme") {
       const date=url.searchParams.get("date");
       if(!validDate(date)) return json({detail:"Date requise au format YYYY-MM-DD."},400);
@@ -64,7 +96,7 @@ export default {
     }
     if(url.pathname==="/api/pmu/course") {
       const date=url.searchParams.get("date"), reunion=url.searchParams.get("reunion"), course=url.searchParams.get("course");
-      if(!validDate(date)||!/^\\d{1,2}$/.test(reunion||"")||!/^\\d{1,2}$/.test(course||"")) return json({detail:"Paramètres requis : date=YYYY-MM-DD, reunion=1, course=1."},400);
+      if(!validDate(date)||!/^\d{1,2}$/.test(reunion||"")||!/^\d{1,2}$/.test(course||"")) return json({detail:"Paramètres requis : date=YYYY-MM-DD, reunion=1, course=1."},400);
       const base="/programme/"+pmuDate(date)+"/R"+reunion+"/C"+course;
       try {
         const [participants,rapports]=await Promise.all([pmuRequest(base+"/participants"),pmuRequest(base+"/rapports-definitifs")]);

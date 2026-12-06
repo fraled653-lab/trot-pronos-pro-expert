@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:8000"; // Remplacer par l'URL HTTPS du backend au déploiement.
+const API_BASE = window.TROT_API_BASE || ""; // API même origine ; définir TROT_API_BASE si l’API est hébergée ailleurs.
 const $ = id => document.getElementById(id);
 const today = new Date();
 $("raceDate").value = new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);

@@ -37,6 +37,42 @@ Documentation : https://github.com/open-pmu-api/open-pmu-api
 - Les exports ne sont pas encore importés automatiquement dans le Worker : les liens CSV doivent être identifiés et leur schéma validé avant intégration. Les statistiques agrégées peuvent servir de référence descriptive, jamais de données pré-course d'un cheval individuel.
 - Page de provenance et limites : https://turfin.fr/donnees
 
+## Presse hippique gratuite — sources de recoupement éditorial
+Ces sites peuvent aider l'utilisateur à confronter l'analyse automatique aux avis de la presse. Ils ne sont pas considérés comme des fournisseurs de données structurées du moteur tant qu'un flux réutilisable, une autorisation et un schéma stable n'ont pas été vérifiés.
+
+### Le Veinard
+- Site : https://www.leveinard.com/
+- Des informations gratuites sont annoncées pour les partants officiels, résultats, rapports et commentaires de course ; la Centrale du Veinard et certains pronostics détaillés sont réservés aux abonnés.
+- Usage envisagé : consultation humaine et comparaison éditoriale uniquement. Ne pas automatiser l'extraction des pronostics ou redistribuer les commentaires sans vérifier les conditions et droits applicables.
+- Référence descriptive : https://www.turfoo.fr/presse-hippique/le-veinard/
+
+### Geny
+- Site : https://www.geny.com/
+- Programme, partants, fiches chevaux, drivers, entraîneurs, résultats et contenus de pronostics sont consultables selon les rubriques et leurs conditions d'accès.
+- Usage envisagé : source de vérification manuelle et de comparaison. Ne pas supposer que le contenu éditorial ou les fiches peuvent être aspirés ou redistribués automatiquement.
+- Référence : https://www.geny.com/
+
+### Turf Journal
+- Site : https://turfjournal.com/
+- Le site se présente comme un média hippique gratuit avec programme, pronostics, partants et résultats.
+- Statut : source candidate à tester course par course ; exactitude, provenance des données, stabilité technique et droits de réutilisation restent à vérifier.
+- Usage envisagé : comparaison humaine uniquement avant validation complémentaire.
+- Référence : https://turfjournal.com/
+
+### Paris-Turf
+- Site : https://www.paris-turf.com/
+- Presse hippique généraliste et source possible de commentaires et pronostics ; l'accès gratuit varie selon les contenus.
+- Usage envisagé : recoupement éditorial manuel, sans extraction automatisée ni réutilisation des contenus sans autorisation.
+- Référence : https://www.paris-turf.com/
+
+### Règle de traitement des pronostics de presse
+- Les pronostics de presse sont des avis externes, pas des faits ni des résultats.
+- Si une saisie manuelle est ajoutée ultérieurement, conserver le nom de la publication, la date/heure de capture, la course, les numéros cités et la référence consultable.
+- Comparer ces avis aux résultats après course sur un historique horodaté ; mesurer leur performance sur un échantillon suffisant avant de leur attribuer un poids.
+- Ne pas utiliser un pronostic publié après le départ comme variable pré-course.
+- Ne pas inventer les pronostics manquants et ne pas traiter l'absence d'un cheval dans un journal comme un signal négatif.
+- Ne pas scraper les sites, contourner les paywalls ou protections, ni republier leurs textes. Prioriser les liens vers les pages sources et la saisie manuelle autorisée.
+
 ## LeTROT — référence officielle à intégrer sous contrôle
 Site : https://www.letrot.com/  
 Infonet : https://infonet.letrot.com/

@@ -2,7 +2,52 @@ const API_BASE = window.TROT_API_BASE || "";
 const $ = id => document.getElementById(id);
 $("raceDate").max = "2026-10-31";
 $("raceDate").value = "2026-10-31";
-function esc(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function pick(obj,keys){for(const k of keys)if(obj?.[k]!=null)return obj[k];return null;}
+function pmuMeetings(data){const p=data?.programme??data;const v=pick(p,["reunions","meetings"]);return Array.isArray(v)?v:[];}
+function pmuCourses(meeting){const v=pick(meeting,["courses","course"]);return Array.isArray(v)?v:[];}
+function renderPmuProgramme(data){
+  const meetings=pmuMeetings(data);
+  if(!meetings.length)return '<p class="hint">Le programme PMU a répondu, mais sa structure n’est pas encore reconnue par l’interface. Les données brutes sont conservées ci-dessous pour diagnostic.</p><pre class="pmu-json">'+esc(JSON.stringify(data.programme,null,2))+'</pre>';
+  return meetings.map((m,mi)=>{
+    const r=pick(m,["numReunion","numOfficiel","num","numero"])??mi+1;
+    const track=pick(m,[" hippodrome","libelle hippodrome","nom hippodrome","hippodrome","lieu"])??"Hippodrome non renseigné";
+    return '<article class="race"><h3>R'+esc(r)+' · '+esc(track)+'</h3>'+pmuCourses(m).map((c,ci)=>{
+      const n=pick(c,["numOrdre","numCourse","numero","num"])??ci+1;
+      const title=pick(c,["libelle","nom","prix","libelleCourt"])??("Course "+n);
+      const discipline=pick(c,["discipline","specialite","type"])??"Discipline non renseignée";
+      const distance=pick(c,["distance","distanceCourse"]);
+      return '<div class="horse"><span class="num">C'+esc(n)+'</span><span>'+esc(title)+' · '+esc(discipline)+(distance?' · '+esc(distance)+' m':'')+'</span><button type="button" class="pmu-course-btn" data-reunion="'+esc(r)+'" data-course="'+esc(n)+'">Partants / arrivée</button></div>';
+    }).join("")+'</article>';
+  }).join("");
+}
+async function loadPmuProgramme(){
+  const date=$("pmuDate").value;if(!date)return;
+  $("pmuLoadBtn").disabled=true;$("pmuLoadBtn").textContent="Interrogation PMU…";
+  $("pmuResults").textContent="Chargement du programme PMU…";
+  try{
+    const res=await fetch(`${API_BASE}/api/pmu/programme?date=${encodeURIComponent(date)}`);
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.detail||"Le service PMU est momentanément indisponible.");
+    $("pmuResults").innerHTML=renderPmuProgramme(data);
+    $("pmuSource").textContent="Réponse reçue · "+new Date(data.collected_at).toLocaleString("fr-FR");
+  }catch(e){$("pmuResults").textContent=e.message;$("pmuSource").textContent="Source indisponible";}
+  finally{$("pmuLoadBtn").disabled=false;$("pmuLoadBtn").textContent="Charger le programme PMU gratuit";}
+}
+async function loadPmuCourse(reunion,course,button){
+  button.disabled=true;button.textContent="Chargement…";
+  try{
+    const date=$("pmuDate").value;
+    const res=await fetch(`${API_BASE}/api/pmu/course?date=${encodeURIComponent(date)}&reunion=${encodeURIComponent(reunion)}&course=${encodeURIComponent(course)}`);
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.detail||"Données PMU indisponibles.");
+    const box=document.createElement("pre");box.className="pmu-json";box.textContent=JSON.stringify(data,null,2);
+    const parent=button.closest(".race");const previous=parent.querySelector(".pmu-course-data");if(previous)previous.remove();
+    const wrap=document.createElement("div");wrap.className="pmu-course-data";wrap.appendChild(box);parent.appendChild(wrap);
+  }catch(e){const parent=button.closest(".race");const msg=document.createElement("p");msg.className="hint";msg.textContent=e.message;parent.appendChild(msg);}
+  finally{button.disabled=false;button.textContent="Partants / arrivée";}
+}
+\nfunction esc(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderRace(r){
   const horses=(r.chevaux_arrivee_details||[]).slice(0,8).map(h=>`<div class="horse"><span class="num">${esc(h.numero??"—")}</span><span>${esc(h.nom||"Nom non fourni")}${h.driver?" · "+esc(h.driver):""}</span></div>`).join("");
   return `<article class="race"><div class="race-head"><div><h3>${esc(r.reunion_course||"Course")}</h3><p>${esc(r.hippodrome||"Hippodrome inconnu")} · ${esc(r.heure_depart||"Heure inconnue")} · ${r.distance_m?esc(r.distance_m)+" m":"Distance inconnue"}</p></div><span class="pill">${esc(r.discipline||"Discipline inconnue")}</span></div><p>Partants annoncés : ${esc(r.nombre_partants??"non renseigné")} · Chevaux avec détails disponibles : ${r.chevaux_arrivee_details?.length||0} · Arrivée : ${esc((r.arrivee||[]).join(" – ")||"Non renseignée")}</p>${horses?`<div class="horse-list"><p class="hint">Détails disponibles dans les données d'arrivée — ce bloc ne constitue pas la liste complète des partants.</p>${horses}</div>`:"<p>Aucun détail individuel disponible pour cette course.</p>"}</article>`;
@@ -27,4 +72,6 @@ async function loadResults(){
   finally{$("loadBtn").disabled=false;$("loadBtn").textContent="Récupérer les résultats historiques";}
 }
 $("loadBtn").addEventListener("click",loadResults);
+$("pmuLoadBtn").addEventListener("click",loadPmuProgramme);
+$("pmuResults").addEventListener("click",event=>{const button=event.target.closest(".pmu-course-btn");if(button)loadPmuCourse(button.dataset.reunion,button.dataset.course,button);});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
